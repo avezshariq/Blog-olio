@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="{{ DEFAULT_LANG | default('en') }}">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="{{ SITEURL }}/assets/images/favicon.svg" />
+    <title>{% block title %}{{ SITENAME }}{% endblock %}</title>
+
+    <!-- Highlight.js Themes (toggled dynamically via JS) -->
+    <link id="hljs-light" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/styles/github.min.css" />
+    <link id="hljs-dark" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/styles/github-dark.min.css" disabled />
+
+    <link rel="stylesheet" href="{{ SITEURL }}/theme/css/style.css" />
+
+    <!-- Prevent flash of wrong theme before paint -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (prefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+            const lightSheet = document.getElementById('hljs-light');
+            const darkSheet = document.getElementById('hljs-dark');
+            if (lightSheet && darkSheet) {
+                lightSheet.disabled = theme === 'dark';
+                darkSheet.disabled = theme !== 'dark';
+            }
+        })();
+    </script>
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-container">
+            <a href="{{ SITEURL }}/" class="site-logo" aria-label="{{ SITENAME }} Home">
+                <img src="{{ SITEURL }}/assets/images/logo.svg" alt="{{ SITENAME }}" />
+            </a>
+
+            <div class="header-actions">
+                <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="theme-btn">
+                    <svg class="sun-icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor"
+                        stroke-width="2" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.22" x2="5.64" y2="17.78"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor"
+                        stroke-width="2" fill="none" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+
+                <button id="nav-toggle" type="button" class="nav-toggle" aria-label="Toggle navigation menu"
+                    aria-expanded="false" aria-controls="site-nav">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"
+                        aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
+                <a href="{{ SITEURL }}/index.html"
+                    class="nav-link {% if page_name is defined and page_name.startswith('index') %}active{% endif %}">
+                    Blog
+                </a>
+
+                {% if pages is defined and pages %}
+                {% for p in pages %}
+                {% if p.status != 'draft' %}
+                <a href="{{ SITEURL }}/{{ p.url }}"
+                    class="nav-link {% if page is defined and p == page %}active{% endif %}"
+                    {% if page is defined and p == page %}aria-current="page"{% endif %}>
+                    {{ p.title }}
+                </a>
+                {% endif %}
+                {% endfor %}
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-container">
+            <p>&copy; {{ CURRENT_YEAR | default('') }} {{ AUTHOR }}. Powered by <a href="https://getpelican.com/"
+                    rel="nofollow">Pelican</a></p>
+        </div>
+    </footer>
+
+    <!-- Highlight.js core -->
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize syntax highlighting
+            if (window.hljs) {
+                hljs.highlightAll();
+            }
+
+            // Theme toggle + Highlight.js stylesheet swap
+            const toggleBtn = document.getElementById('theme-toggle');
+            const lightSheet = document.getElementById('hljs-light');
+            const darkSheet = document.getElementById('hljs-dark');
+
+            function syncHighlightTheme(theme) {
+                if (lightSheet && darkSheet) {
+                    lightSheet.disabled = theme === 'dark';
+                    darkSheet.disabled = theme !== 'dark';
+                }
+            }
+
+            syncHighlightTheme(document.documentElement.getAttribute('data-theme'));
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    const currentTheme = document.documentElement.getAttribute('data-theme');
+                    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    syncHighlightTheme(newTheme);
+                });
+            }
+
+            // Mobile menu toggle
+            const navToggle = document.getElementById('nav-toggle');
+            const siteNav = document.getElementById('site-nav');
+            if (navToggle && siteNav) {
+                navToggle.addEventListener('click', () => {
+                    const isOpen = navToggle.getAttribute('aria-expanded') === 'true';
+                    navToggle.setAttribute('aria-expanded', String(!isOpen));
+                    siteNav.classList.toggle('is-open', !isOpen);
+                });
+            }
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

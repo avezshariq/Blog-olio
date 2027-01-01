@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="topic-filter">
+    <span class="filter-label">Filter Topics:</span>
+
+    {% for cat, articles in categories %}
+    {% set is_active = (category is defined and category == cat) %}
+    <a href="{% if is_active %}{{ SITEURL }}/{% else %}{{ SITEURL }}/{{ cat.url }}{% endif %}"
+        class="topic-badge {% if is_active %}active{% endif %}">
+        {{ cat }}
+        {% if is_active %} <span class="clear-icon" aria-hidden="true">✕</span>{% endif %}
+    </a>
+    {% endfor %}
+</div>
+
+<section class="blog-stream">
+    <h1 class="page-title">Articles</h1>
+
+    <div class="post-cards">
+        {% for article in articles_page.object_list %}
+        <article class="post-card">
+            {% if article.cover %}
+            <div class="card-cover">
+                <a href="{{ SITEURL }}/{{ article.url }}">
+                    <img src="{{ SITEURL }}/{{ article.cover }}" alt="{{ article.title }} cover image" loading="lazy" />
+                </a>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <div class="card-meta">
+                    <time datetime="{{ article.date.isoformat() }}">{{ article.locale_date }}</time>
+                    {% if article.category %}
+                    <span class="card-badge">{{ article.category }}</span>
+                    {% endif %}
+                </div>
+                <h2 class="card-title">
+                    <a href="{{ SITEURL }}/{{ article.url }}">{{ article.title }}</a>
+                </h2>
+                <p class="card-summary">{{ article.summary|striptags|truncate(140) }}</p>
+            </div>
+        </article>
+        {% else %}
+        <p>No articles posted under Python or SQL yet!</p>
+        {% endfor %}
+    </div>
+
+    {% if articles_page.has_other_pages() %}
+    <nav class="pagination" aria-label="Pagination Navigation">
+        {% if articles_page.has_previous() %}
+        <a href="{{ SITEURL }}/{{ articles_previous_page.url }}" class="pag-btn"><-- Newer</a>
+        {% else %}
+        <span class="pag-btn disabled"><-- Newer</span>
+        {% endif %}
+
+        <span class="pag-info">Page {{ articles_page.number }} of {{ articles_paginator.num_pages }}</span>
+
+        {% if articles_page.has_next() %}
+        <a href="{{ SITEURL }}/{{ articles_next_page.url }}" class="pag-btn">Older --></a>
+        {% else %}
+        <span class="pag-btn disabled">Older --></span>
+        {% endif %}
+    </nav>
+    {% endif %}
+</section>
+
+{% endblock %}

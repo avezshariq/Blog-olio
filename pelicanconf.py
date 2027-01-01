@@ -1,26 +1,10 @@
 AUTHOR = 'Avez Shariq'
-CURRENT_YEAR = 2026
 SITENAME = 'Avez Portfolio'
 SITEURL = ""
 
 PATH = "content"
-THEME = "theme/aubergene"
-STATIC_PATHS = ["assets"]
-GITHUB_URL = None
-DISQUS_SITENAME = None
-GOOGLE_ANALYTICS = None
-
-MARKDOWN = {
-    'extension_configs': {
-        'markdown.extensions.codehilite': {
-            'css_class': 'code-block',
-            'linenums': True,  
-        },
-        'markdown.extensions.extra': {},
-        'markdown.extensions.meta': {},
-    },
-    'output_format': 'html5',
-}
+THEME = "themes/teal"
+STATIC_PATHS = ['assets']
 
 TIMEZONE = 'Asia/Kolkata'
 

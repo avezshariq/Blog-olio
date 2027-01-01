@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} · {{ SITENAME }}{% endblock %}
+{% block content %}
+<article class="single-article">
+    <header class="article-header">
+        <h1>{{ article.title }}</h1>
+        <div class="article-meta">
+            <time datetime="{{ article.date.isoformat() }}">{{ article.locale_date }}</time>
+            {% if article.category %}
+            <span aria-hidden="true">•</span>
+            <a href="{{ SITEURL }}/{{ article.category.url }}" class="category-tag">{{ article.category }}</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="article-content">
+        {{ article.content }}
+    </div>
+
+    {% if article.tags %}
+    <footer class="article-footer">
+        <div class="tags">
+            <span class="tags-label">Tags:</span>
+            {% for tag in article.tags %}
+            <a href="{{ SITEURL }}/{{ tag.url }}" class="topic-badge">#{{ tag }}</a>
+            {% endfor %}
+        </div>
+    </footer>
+    {% endif %}
+</article>
+{% endblock %}
